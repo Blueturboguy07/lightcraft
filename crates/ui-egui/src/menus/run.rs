@@ -1500,6 +1500,12 @@ fn ui_commands_12(app: &mut LightcraftApp, ctx: &egui::Context, id: &str, p: &Va
         "app.showInFolders" => show_in_folders(app, p.get("id").and_then(Value::as_u64).map(lightcraft_catalog::PhotoId)),
         "app.openLogFolder" => open_log_folder(app),
         "app.website" | "app.github" | "app.artcraft" | "app.help" | "app.feedback" => {
+            // Report a Bug: a page over the app (the web build has none and opens the link)
+            #[cfg(not(target_arch = "wasm32"))]
+            if id == "app.feedback" {
+                craft_publik::report::open();
+                return Some(Ok(Value::Null));
+            }
             let url = crate::links::url_of(id).unwrap_or(crate::links::WEBSITE);
             crate::links::open(app, url)
         }

@@ -602,7 +602,23 @@ impl LightcraftApp {
     /// A toast for an error the user has to read and act on (stays 6 s).
     pub fn toast_error(&mut self, _ctx: &egui::Context, text: impl Into<String>) {
         let t = self.tick_now();
-        self.ui.toast = Some((text.into(), t + 6.0, None));
+        let text = text.into();
+        #[cfg(not(target_arch = "wasm32"))]
+        self.note_error(&text);
+        self.ui.toast = Some((text, t + 6.0, None));
+    }
+
+    /// Notes an error that the person saw, for the lines "Also sent" of a bug report. The names of
+    /// photos and albums are private; the publik module takes out paths and quoted names itself.
+    #[cfg(not(target_arch = "wasm32"))]
+    fn note_error(&self, text: &str) {
+        let catalog = &self.session.catalog;
+        let names = catalog.photos().map(|p| p.file_name.trim()).chain(catalog.albums().map(|a| a.name.trim()));
+        let mut names: Vec<&str> = names.filter(|n| n.chars().count() > 1 && text.contains(n)).collect();
+        names.sort_by_key(|n| std::cmp::Reverse(n.len()));
+        // Some errors put names between backticks, which the module does not take for quotes.
+        let text = names.iter().fold(text.replace('`', "\""), |t, n| t.replace(n, "[name]"));
+        craft_publik::report::message(&text);
     }
 
     /// The process is about to end (settings and library are saved by then): make sure nothing is

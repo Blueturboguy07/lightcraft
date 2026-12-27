@@ -22,6 +22,8 @@ pub const ENDPOINTS: craft_publik::Endpoints = craft_publik::Endpoints {
     telemetry: "/api/v1/telemetry",
     opened: "app_opened",
     active: "active_session",
+    report: "/api/report",
+    report_title: "Report a Bug",
 };
 
 /// The version publik counts and the listing shows: the release tag without its `v`, for example

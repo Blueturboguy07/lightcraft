@@ -931,6 +931,10 @@ pub fn menu_bar(app: &LightcraftApp) -> Vec<(String, Vec<MenuNode>)> {
         }
         bar.push((title.to_string(), tidy(items)));
     }
+    #[cfg(not(target_arch = "wasm32"))]
+    if craft_publik::report::is_open() {
+        bar.iter_mut().for_each(|(_, items)| only_quit(items));
+    }
     bar
 }
 
@@ -965,6 +969,18 @@ pub fn run_item(app: &mut LightcraftApp, id: &str, params: Value) -> Result<Valu
     r
 }
 
+/// While the page "Report a Bug" covers the window, Quit is the only command that works.
+#[cfg(not(target_arch = "wasm32"))]
+fn only_quit(nodes: &mut [MenuNode]) {
+    for node in nodes {
+        match node {
+            MenuNode::Item { id, enabled, .. } => *enabled &= id == "app.quit",
+            MenuNode::Submenu { children, .. } => only_quit(children),
+            MenuNode::Separator => {}
+        }
+    }
+}
+
 /// What the native menu bar may do with one command it queued.
 ///
 /// AppKit delivers menu accelerators and clicks straight to the host, so they never pass through
@@ -989,6 +1005,14 @@ pub enum NativeCommand {
 pub fn native_command_policy(app: &LightcraftApp, id: &str) -> NativeCommand {
     if id == "app.quit" {
         return NativeCommand::Quit;
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    if craft_publik::report::is_open() {
+        return NativeCommand::Blocked;
+    }
+    // Report a Bug covers the whole window: a library that can't open is a reason to use it.
+    if id == "app.feedback" {
+        return NativeCommand::Run;
     }
     if crate::panels::notices::blocks_input(app) || crate::panels::library_problem::blocks_dialog_input(app) {
         return NativeCommand::Blocked;

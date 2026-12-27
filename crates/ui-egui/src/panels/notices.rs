@@ -125,6 +125,16 @@ fn unsaved_message(n: usize, e: &str) -> String {
 /// can be cancelled (an import, an export…) are asked about first; then changes that couldn't be
 /// written are retried — the log, then a snapshot of everything in memory.
 pub fn may_close(app: &mut LightcraftApp) -> bool {
+    let may = close_or_ask(app);
+    // Quitting while the page "Report a Bug" is open: the prompt must be seen. The page's text stays.
+    #[cfg(not(target_arch = "wasm32"))]
+    if !may {
+        craft_publik::report::close();
+    }
+    may
+}
+
+fn close_or_ask(app: &mut LightcraftApp) -> bool {
     if app.quit_confirmed {
         return true;
     }

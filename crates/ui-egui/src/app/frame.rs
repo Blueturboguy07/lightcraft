@@ -473,6 +473,16 @@ impl LightcraftApp {
         // Order matters: earlier panels take the full edge (top bar spans the window; the tool strip,
         // right panels and left panel run to the bottom; the bottom bar sits between them).
         panels::topbar::show(self, ui);
+        // For the lines "Also sent" of a bug report: fixed names, never one of the library.
+        #[cfg(not(target_arch = "wasm32"))]
+        craft_publik::report::page(match self.ui.view {
+            state::ViewMode::PhotoGrid | state::ViewMode::SquareGrid => "Photos",
+            state::ViewMode::Detail => "Detail",
+            state::ViewMode::Compare => "Compare",
+            state::ViewMode::Survey => "Survey",
+            state::ViewMode::Reference => "Reference",
+            state::ViewMode::People => "People",
+        });
         panels::library_problem::banner(self, ui);
         panels::strip::show(self, ui);
         // filled: the gaps the dock leaves between its panes show chrome, not the dark clear colour
