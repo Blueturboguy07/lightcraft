@@ -18,10 +18,10 @@ pub const LINKS: &[(&str, &str, &str)] = &[
     ("app.website", "LightCraft Website", APP_PAGE),
     ("app.github", "LightCraft on GitHub", GITHUB),
     ("app.artcraft", "ArtCraft Website", WEBSITE),
-    ("app.feedback", "Send Feedback…", FEEDBACK),
+    ("app.feedback", "Report a Bug", FEEDBACK),
 ];
 
-/// Where feedback and bug reports go.
+/// Where bug reports go from the web build, which has no page for them.
 pub const FEEDBACK: &str = "https://github.com/Blueturboguy07/lightcraft/issues/new";
 
 /// The URL behind a link command id.

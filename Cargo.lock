@@ -1230,10 +1230,14 @@ dependencies = [
 
 [[package]]
 name = "craft-publik"
-version = "0.2.0"
-source = "git+https://github.com/Blueturboguy07/craft-publik?rev=082377e177a716ec4fa5dbe7b371ca5940f97be6#082377e177a716ec4fa5dbe7b371ca5940f97be6"
+version = "0.3.0"
+source = "git+https://github.com/Blueturboguy07/craft-publik?rev=2c384fdeec69c63ce2b03cde0459a831f09b7920#2c384fdeec69c63ce2b03cde0459a831f09b7920"
 dependencies = [
  "egui",
+ "image",
+ "objc2 0.6.5",
+ "pollster 0.4.0",
+ "rfd",
  "serde",
  "serde_json",
 ]

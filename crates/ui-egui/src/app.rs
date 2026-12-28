@@ -600,9 +600,31 @@ impl LightcraftApp {
     }
 
     /// A toast for an error the user has to read and act on (stays 6 s).
-    pub fn toast_error(&mut self, _ctx: &egui::Context, text: impl Into<String>) {
+    pub fn toast_error(&mut self, ctx: &egui::Context, text: impl Into<String>) {
+        self.toast_error_naming(ctx, text, &[]);
+    }
+
+    /// [`Self::toast_error`] for a text that names `files`: a bug report gets it without them.
+    pub(crate) fn toast_error_naming(&mut self, _ctx: &egui::Context, text: impl Into<String>, files: &[String]) {
         let t = self.tick_now();
-        self.ui.toast = Some((text.into(), t + 6.0, None));
+        let text = text.into();
+        #[cfg(not(target_arch = "wasm32"))]
+        self.note_error(&text, files);
+        self.ui.toast = Some((text, t + 6.0, None));
+    }
+
+    /// Notes an error that the person saw, for the lines "Also sent" of a bug report. The names of
+    /// photos, albums and files are private; the publik module takes out paths and quoted names itself.
+    #[cfg(not(target_arch = "wasm32"))]
+    fn note_error(&self, text: &str, files: &[String]) {
+        let catalog = &self.session.catalog;
+        let names = catalog.photos().map(|p| p.file_name.trim()).chain(catalog.albums().map(|a| a.name.trim()));
+        let names = names.chain(files.iter().map(|f| f.trim()));
+        let mut names: Vec<&str> = names.filter(|n| n.chars().count() > 1 && text.contains(n)).collect();
+        names.sort_by_key(|n| std::cmp::Reverse(n.len()));
+        // Some errors put names between backticks, which the module does not take for quotes.
+        let text = names.iter().fold(text.replace('`', "\""), |t, n| t.replace(n, "[name]"));
+        craft_publik::report::message(&text);
     }
 
     /// The process is about to end (settings and library are saved by then): make sure nothing is

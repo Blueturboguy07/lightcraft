@@ -45,9 +45,10 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui) {
             // traffic lights' room, and full screen gives that room back. Centring on `full` moved
             // the field, and changed its width, every time that room changed (issue #2365).
             let bar = Rect::from_min_max(pos2(full.left() - left as f32, full.top()), pos2(full.right() + 12.0, full.bottom()));
-            // The field stops short of the filter icon and the seven icons on the right; centred,
-            // it is twice the room between the window's centre and them.
-            let mut sw = 640.0f32.min(2.0 * (full.right() - 310.0 - bar.center().x)).max(190.0);
+            // The field stops short of the filter icon and the eight icons on the right (seven on
+            // the web); centred, it is twice the room between the window's centre and them.
+            let icons = if cfg!(target_arch = "wasm32") { 310.0 } else { 350.0 };
+            let mut sw = 640.0f32.min(2.0 * (full.right() - icons - bar.center().x)).max(190.0);
             if !app.native_menu {
                 // leave room for the in-window menus left of the (centred) search field
                 let menus_right = full.left() + 140.0 + crate::menubar::bar_width(ui) + 24.0;
@@ -172,6 +173,13 @@ fn filter_button(app: &mut LightcraftApp, ui: &mut egui::Ui, t: &Tokens, sr: Rec
 fn right_icons(app: &mut LightcraftApp, ui: &mut egui::Ui, t: &Tokens, full: Rect) -> f32 {
     // right icons
     let mut x = full.right() - 18.0;
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let r = Rect::from_center_size(pos2(x, full.center().y), vec2(28.0, 28.0));
+        craft_publik::report::button(&mut ui.new_child(egui::UiBuilder::new().max_rect(r)), r.width());
+        register(ui, "icon:reportBug", r);
+        x -= 40.0;
+    }
     // saving is failing: a warning shows until a save succeeds (nothing is shown otherwise)
     let unsaved = app.session.unsaved().map(|(n, e)| unsaved_tip(n, e));
     let cloud_tip = unsaved.as_deref().unwrap_or_default();

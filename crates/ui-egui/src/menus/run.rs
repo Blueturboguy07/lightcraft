@@ -1500,6 +1500,12 @@ fn ui_commands_12(app: &mut LightcraftApp, ctx: &egui::Context, id: &str, p: &Va
         "app.showInFolders" => show_in_folders(app, p.get("id").and_then(Value::as_u64).map(lightcraft_catalog::PhotoId)),
         "app.openLogFolder" => open_log_folder(app),
         "app.website" | "app.github" | "app.artcraft" | "app.help" | "app.feedback" => {
+            // Report a Bug: a page over the app (the web build has none and opens the link)
+            #[cfg(not(target_arch = "wasm32"))]
+            if id == "app.feedback" {
+                craft_publik::report::open();
+                return Some(Ok(Value::Null));
+            }
             let url = crate::links::url_of(id).unwrap_or(crate::links::WEBSITE);
             crate::links::open(app, url)
         }
@@ -1938,6 +1944,8 @@ struct ImportNews {
     parts: Vec<String>,
     /// `name: reason` for each file that couldn't be imported
     problems: Vec<String>,
+    /// the names in `problems`, which a bug report leaves out
+    files: Vec<String>,
 }
 
 /// `name: reason` for each `[name, reason]` of a `failed` list.
@@ -1962,6 +1970,7 @@ fn import_luts(app: &mut LightcraftApp, lut_paths: &[&String], news: &mut Import
                 ));
             }
             news.problems.extend(failed_files(&v));
+            news.files.extend(v["failed"].as_array().into_iter().flatten().filter_map(|f| f.get(0)?.as_str()).map(str::to_string));
             v
         }
         Err(e) => {
@@ -2045,7 +2054,7 @@ fn toast_import_news(app: &mut LightcraftApp, ctx: &egui::Context, news: &Import
     } else {
         msg += &crate::i18n::tr_format!(" · {} failed: {}", news.problems.len(), detail);
     }
-    app.toast_error(ctx, msg);
+    app.toast_error_naming(ctx, msg, &news.files);
 }
 
 /// The `file.importPresets` command.

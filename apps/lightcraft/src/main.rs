@@ -174,12 +174,18 @@ impl eframe::App for App {
             eframe::App::on_exit(self, None);
             std::process::exit(0);
         }
-        self.0.logic(ctx);
+        // While the page "Report a Bug" is open, no key, click or dropped file is for the app behind it.
+        craft_publik::report::behind(ctx, || self.0.logic(ctx));
         self.1.tick(&mut self.0, ctx);
     }
     /// Forwards the host's raw-input pass to the app's hook before egui processes it, keeping
     /// modal/prompt input barriers and queued synthetic or dropped input ahead of the panels.
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
+        // The page "Report a Bug" covers the app: its hook would keep dropped files for later, and an
+        // open notice would take the page's keys and clicks.
+        if craft_publik::report::is_open() {
+            return;
+        }
         self.0.raw_input_hook(ctx, raw);
     }
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
