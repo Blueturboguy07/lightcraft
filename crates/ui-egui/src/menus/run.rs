@@ -1944,6 +1944,8 @@ struct ImportNews {
     parts: Vec<String>,
     /// `name: reason` for each file that couldn't be imported
     problems: Vec<String>,
+    /// the names in `problems`, which a bug report leaves out
+    files: Vec<String>,
 }
 
 /// `name: reason` for each `[name, reason]` of a `failed` list.
@@ -1968,6 +1970,7 @@ fn import_luts(app: &mut LightcraftApp, lut_paths: &[&String], news: &mut Import
                 ));
             }
             news.problems.extend(failed_files(&v));
+            news.files.extend(v["failed"].as_array().into_iter().flatten().filter_map(|f| f.get(0)?.as_str()).map(str::to_string));
             v
         }
         Err(e) => {
@@ -2051,7 +2054,7 @@ fn toast_import_news(app: &mut LightcraftApp, ctx: &egui::Context, news: &Import
     } else {
         msg += &crate::i18n::tr_format!(" · {} failed: {}", news.problems.len(), detail);
     }
-    app.toast_error(ctx, msg);
+    app.toast_error_naming(ctx, msg, &news.files);
 }
 
 /// The `file.importPresets` command.
