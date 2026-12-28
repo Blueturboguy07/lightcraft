@@ -1231,7 +1231,7 @@ dependencies = [
 [[package]]
 name = "craft-publik"
 version = "0.3.0"
-source = "git+https://github.com/Blueturboguy07/craft-publik?rev=b600ddcf961613a18edc4d4d40cbea2e25799919#b600ddcf961613a18edc4d4d40cbea2e25799919"
+source = "git+https://github.com/Blueturboguy07/craft-publik?rev=2c384fdeec69c63ce2b03cde0459a831f09b7920#2c384fdeec69c63ce2b03cde0459a831f09b7920"
 dependencies = [
  "egui",
  "image",
