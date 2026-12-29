@@ -20,7 +20,7 @@ craft-window = { git = "https://github.com/storytold/craft-libs", rev = "c5a1cbf
 # The publik module shared by the Craft apps (publikhq.com/sdk/publik.rs.md): Sign in with publik
 # (the gate), usage counting, and publik API or the person's own key. One pin for the whole
 # workspace; branch signin-gate. The crate accepts egui 0.36 and 0.37.
-craft-publik = { git = "https://github.com/Blueturboguy07/craft-publik", rev = "2c384fdeec69c63ce2b03cde0459a831f09b7920", features = ["egui"] }
+craft-publik = { git = "https://github.com/Blueturboguy07/craft-publik", rev = "61cc428098e0d635ef4b9409e7d3d61b54772eef", features = ["egui"] }
 # internal
 lightcraft-denoise-core = { path = "crates/denoise-core" }
 lightcraft-denoise = { path = "crates/denoise", default-features = false }
